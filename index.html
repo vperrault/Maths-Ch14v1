@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#0F172A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aires Quest">
+<title>Aires Quest</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --teal:#0D9488;--teal2:#5EEAD4;
+  --green:#16A34A;--green2:#4ADE80;
+  --red:#DC2626;--red2:#FCA5A5;
+  --orange2:#FB923C;
+  --gold:#F59E0B;--gold2:#FCD34D;
+  --bg:#0F172A;--bg2:#1E293B;--bg3:#334155;
+  --txt:#E2E8F0;--txt2:#94A3B8;
+  --radius:14px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--txt);font-size:16px}
+#app{height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--bg);border-bottom:1px solid var(--bg3);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:16px;font-weight:700;color:var(--teal2)}
+.topbar-xp{display:flex;align-items:center;gap:5px;background:var(--bg3);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--gold)}
+.screen{display:none;padding:18px;padding-bottom:48px}
+.screen.active{display:block}
+.home-hero{background:linear-gradient(135deg,#0F2027,#1a3a4a);border-radius:var(--radius);padding:22px 18px;margin-bottom:16px;text-align:center;border:1px solid var(--teal)}
+.home-icon{font-size:52px;margin-bottom:10px}
+.home-title{font-size:21px;font-weight:700;color:var(--teal2);margin-bottom:5px}
+.home-sub{font-size:13px;color:var(--txt2);line-height:1.5}
+.xp-wrap{margin-bottom:16px}
+.xp-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:4px;font-weight:600}
+.xp-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));border-radius:3px;transition:width .6s}
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2);margin-bottom:10px}
+.modules{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.mod-card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:border-color .15s}
+.mod-card.unlocked{border-color:var(--teal)}
+.mod-card.done{border-color:var(--green);opacity:.85}
+.mod-icon{width:42px;height:42px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.mod-info{flex:1}
+.mod-name{font-size:13px;font-weight:700;color:var(--teal2);margin-bottom:2px}
+.mod-desc{font-size:11px;color:var(--txt2);line-height:1.3}
+.mod-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid var(--teal);color:var(--teal2);background:rgba(13,148,136,.1);white-space:nowrap;flex-shrink:0}
+.sess-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.btn-back{background:var(--bg3);border:none;color:var(--teal2);width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.q-progress{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.q-pfill{height:100%;background:var(--teal);border-radius:3px;transition:width .4s}
+.lives-wrap{display:flex;gap:3px}
+.heart{font-size:14px;transition:opacity .3s}
+.heart.lost{opacity:.15}
+.timer-wrap{display:flex;justify-content:center;margin-bottom:14px}
+.timer-ring{position:relative;width:68px;height:68px}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.timer-bg{stroke:var(--bg3)}
+.timer-fg{stroke:var(--teal2);transition:stroke-dashoffset .9s linear,stroke .3s}
+.timer-fg.warn{stroke:var(--orange2)}
+.timer-fg.urgent{stroke:var(--red2)}
+.timer-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:700;color:var(--txt)}
+.timer-num.warn{color:var(--orange2)}
+.timer-num.urgent{color:var(--red2)}
+.lesson-card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.lesson-emoji{font-size:34px;text-align:center;margin-bottom:8px}
+.lesson-title{font-size:15px;font-weight:700;color:var(--teal2);margin-bottom:10px;text-align:center}
+.lesson-text{font-size:14px;line-height:1.7;color:var(--txt)}
+.lesson-text b{color:var(--gold2)}
+.rule{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.6}
+.example{background:rgba(13,148,136,.12);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:13px;color:var(--teal2);font-weight:600}
+.shape-wrap{display:flex;justify-content:center;margin:10px 0}
+.shape-wrap svg{max-width:200px;width:100%}
+.q-card{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.q-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2);margin-bottom:7px}
+.q-text{font-size:15px;font-weight:600;color:var(--txt);line-height:1.4}
+.conv-card{background:var(--bg2);border:1.5px solid var(--teal);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-align:center}
+.conv-from{font-size:22px;font-weight:700;color:var(--gold2);margin-bottom:4px}
+.conv-arrow{font-size:20px;color:var(--txt2);margin:6px 0}
+.conv-to-unit{font-size:14px;color:var(--txt2);margin-bottom:10px}
+.mcq-grid{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.mcq-2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.mcq-btn{background:var(--bg2);border:1.5px solid var(--bg3);color:var(--txt);border-radius:var(--radius);padding:11px 14px;font-size:14px;font-family:'Space Grotesk',sans-serif;font-weight:600;cursor:pointer;text-align:left;transition:border-color .1s,background .1s}
+.mcq-btn.correct{background:rgba(22,163,74,.2);border-color:var(--green2);color:var(--green2)}
+.mcq-btn.wrong{background:rgba(220,38,38,.2);border-color:var(--red2);color:var(--red2)}
+.mcq-btn:disabled{cursor:default}
+.input-row{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.num-input{flex:1;background:var(--bg3);border:1.5px solid var(--bg3);color:var(--txt);border-radius:var(--radius);padding:12px;font-size:18px;font-weight:700;font-family:'Space Grotesk',sans-serif;text-align:center;transition:border-color .15s}
+.num-input:focus{outline:none;border-color:var(--teal)}
+.num-input.correct{border-color:var(--green2);background:rgba(22,163,74,.15);color:var(--green2)}
+.num-input.wrong{border-color:var(--red2);background:rgba(220,38,38,.15);color:var(--red2)}
+.unit-label{font-size:13px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.btn-check{background:var(--teal);border:none;color:#fff;border-radius:var(--radius);padding:12px 16px;font-size:14px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer}
+.btn-check:disabled{opacity:.4;cursor:default}
+.feedback{border-radius:var(--radius);padding:11px 14px;margin-bottom:12px;display:none;animation:sUp .2s ease}
+@keyframes sUp{from{transform:translateY(6px);opacity:0}to{transform:translateY(0);opacity:1}}
+.feedback.ok{background:rgba(22,163,74,.2);border:1px solid var(--green2)}
+.feedback.ko{background:rgba(220,38,38,.2);border:1px solid var(--red2)}
+.feedback .fb-t{font-size:13px;font-weight:700;margin-bottom:2px}
+.feedback.ok .fb-t{color:var(--green2)}
+.feedback.ko .fb-t{color:var(--red2)}
+.feedback .fb-d{font-size:12px;color:var(--txt2);line-height:1.5}
+.btn-next{display:none;width:100%;background:var(--bg3);border:1.5px solid var(--teal);color:var(--teal2);border-radius:var(--radius);padding:13px;font-size:14px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer;margin-bottom:8px}
+.btn-primary{display:block;width:100%;background:var(--teal);border:none;color:#fff;border-radius:var(--radius);padding:14px;font-size:14px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer;margin-bottom:8px;text-align:center}
+.btn-secondary{display:block;width:100%;background:var(--bg2);border:1px solid var(--bg3);color:var(--txt2);border-radius:var(--radius);padding:12px;font-size:13px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;text-align:center;margin-bottom:8px}
+.res-hero{text-align:center;padding:18px 0 14px}
+.res-emblem{font-size:56px;margin-bottom:8px}
+.res-title{font-size:23px;font-weight:700;color:var(--teal2);margin-bottom:4px}
+.res-sub{font-size:13px;color:var(--txt2)}
+.enc-box{background:linear-gradient(135deg,rgba(13,148,136,.15),rgba(13,148,136,.05));border:1px solid rgba(94,234,212,.3);border-radius:var(--radius);padding:14px;margin-bottom:12px;text-align:center}
+.enc-star{font-size:30px;margin-bottom:5px}
+.enc-txt{font-size:13px;color:var(--txt);line-height:1.5}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);padding:13px;text-align:center}
+.stat-val{font-size:26px;font-weight:700;color:var(--teal2)}
+.stat-lbl{font-size:11px;color:var(--txt2);margin-top:2px}
+.errors-recap{background:var(--bg2);border:1px solid var(--red2);border-radius:var(--radius);padding:13px;margin-bottom:12px}
+.errors-title{font-size:11px;font-weight:700;color:var(--red2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.error-item{border-left:3px solid var(--red2);padding:6px 10px;margin-bottom:5px;border-radius:0 6px 6px 0;background:rgba(220,38,38,.1)}
+.error-q{font-size:12px;color:var(--txt)}
+.error-ans{font-size:12px;color:var(--green2);margin-top:2px}
+.timeout-ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center;padding:28px}
+.timeout-ov.hidden{display:none}
+.timeout-icon{font-size:60px;margin-bottom:14px}
+.timeout-title{font-size:22px;font-weight:700;color:var(--red2);margin-bottom:6px}
+.timeout-msg{font-size:13px;color:var(--txt2);margin-bottom:22px;line-height:1.5}
+.timeout-btn{background:var(--teal);border:none;color:#fff;border-radius:var(--radius);padding:13px 28px;font-size:15px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer;margin-bottom:8px;width:100%;max-width:260px}
+.timeout-home{background:var(--bg2);border:1px solid var(--bg3);color:var(--txt2);border-radius:var(--radius);padding:11px 28px;font-size:13px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;width:100%;max-width:260px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">&#9618; Aires Quest</div>
+    <div class="topbar-xp">&#11088; <span id="xp-disp">0</span> XP</div>
+  </div>
+  <div id="screen-home" class="screen active">
+    <div class="home-hero">
+      <div class="home-icon">&#9618;</div>
+      <div class="home-title">Chapitre 14 - Aires</div>
+      <div class="home-sub">Unites d'aire, formules et conversions !</div>
+    </div>
+    <div class="xp-wrap">
+      <div class="xp-labels"><span>Progression</span><span id="xp-label">0 / 500 XP</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="sec-title">Modules</div>
+    <div class="modules" id="modules-list"></div>
+  </div>
+  <div id="screen-session" class="screen">
+    <div class="sess-hdr">
+      <button class="btn-back" id="btn-back">&#8592;</button>
+      <div class="q-progress"><div class="q-pfill" id="q-pfill" style="width:0%"></div></div>
+      <div class="lives-wrap" id="lives-wrap"></div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg width="68" height="68" viewBox="0 0 68 68">
+          <circle class="timer-bg" cx="34" cy="34" r="28"/>
+          <circle class="timer-fg" id="timer-fg" cx="34" cy="34" r="28" stroke-dasharray="175.9" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timer-num">--</div>
+      </div>
+    </div>
+    <div id="session-content"></div>
+  </div>
+  <div id="screen-results" class="screen">
+    <div class="res-hero">
+      <div class="res-emblem" id="res-emblem">&#127942;</div>
+      <div class="res-title" id="res-title">Bien joue !</div>
+      <div class="res-sub" id="res-sub"></div>
+    </div>
+    <div class="enc-box">
+      <div class="enc-star" id="enc-star">&#11088;</div>
+      <div class="enc-txt" id="enc-txt"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-val" id="res-score">0</div><div class="stat-lbl">Points</div></div>
+      <div class="stat"><div class="stat-val" id="res-correct">0</div><div class="stat-lbl">Bonnes rep.</div></div>
+      <div class="stat"><div class="stat-val" id="res-time">0s</div><div class="stat-lbl">Temps restant</div></div>
+      <div class="stat"><div class="stat-val" id="res-xp">+0</div><div class="stat-lbl">XP gagnes</div></div>
+    </div>
+    <div id="res-errors"></div>
+    <button class="btn-primary" id="btn-retry">Recommencer</button>
+    <button class="btn-secondary" id="btn-home-res">Accueil</button>
+  </div>
+</div>
+<div class="timeout-ov hidden" id="timeout-ov">
+  <div class="timeout-icon">&#9201;</div>
+  <div class="timeout-title">Temps ecoule !</div>
+  <div class="timeout-msg" id="timeout-msg">Recommence - tu peux le faire !</div>
+  <button class="timeout-btn" id="timeout-retry">&#128260; Recommencer</button>
+  <button class="timeout-home" id="timeout-home">Accueil</button>
+</div>
+<script>
+var MODULES=[
+{id:'m1',name:'Module 1 - Unites d\'aire',icon:'&#128207;',desc:'Tableau des unites et conversions x100',xpReward:80,timeLimit:120,lives:3,steps:[
+  {type:'lesson',emoji:'&#128207;',title:'Le tableau des unites d\'aire',shape:'',
+   text:'Chaque unite d\'aire est <b>100 fois plus grande</b> que la precedente.<div class="rule">km2 | hm2 | dam2 | m2 | dm2 | cm2 | mm2<br>x100 vers la droite (plus petit)<br>div100 vers la gauche (plus grand)</div><div class="rule">Unites agricoles :<br><b>1 ha = 100 a = 10 000 m2</b><br><b>1 a = 100 m2</b></div><div class="example">Ex : 3 m2 = 3 x 100 = 300 dm2<br>Ex : 500 cm2 = 500 / 100 = 5 dm2</div>'},
+  {type:'mcq',q:'Combien de dm2 y a-t-il dans 1 m2 ?',choices:['10 dm2','100 dm2','1 000 dm2','10 000 dm2'],answer:'100 dm2',explain:'1 m2 = 100 dm2. A chaque passage d\'unite, on multiplie ou divise par 100.'},
+  {type:'mcq',q:'Pour convertir des m2 en cm2, on multiplie par...',choices:['10','100','1 000','10 000'],answer:'10 000',explain:'m2 vers cm2 = 2 rangs vers la droite = x100 x100 = x10 000.'},
+  {type:'conv',from:'3 m2',toUnit:'cm2',answer:'30000',explain:'3 m2 x 100 x 100 = 30 000 cm2 (2 echelons vers la droite)'},
+  {type:'conv',from:'18 dam2',toUnit:'dm2',answer:'180000',explain:'18 dam2 x 100 x 100 x 100 = 180 000 dm2 (3 echelons)'},
+  {type:'conv',from:'750 m2',toUnit:'dm2',answer:'75000',explain:'750 m2 x 100 = 75 000 dm2'},
+  {type:'conv',from:'9,625 m2',toUnit:'cm2',answer:'96250',explain:'9,625 x 10 000 = 96 250 cm2'},
+  {type:'mcq',q:'1 ha = ?',choices:['100 m2','1 000 m2','10 000 m2','100 000 m2'],answer:'10 000 m2',explain:'1 ha (hectare) = 100 a (ares) = 10 000 m2.'},
+  {type:'tf',q:'Pour passer de cm2 a dm2, on divise par 100.',answer:true,explain:'VRAI ! En allant vers les grandes unites, on divise par 100 a chaque echelon.'},
+  {type:'conv',from:'54 km2',toUnit:'m2',answer:'54000000',explain:'54 km2 x 100^3 = 54 000 000 m2 (3 echelons)'}
+]},
+{id:'m2',name:'Module 2 - Aire du rectangle',icon:'&#9645;',desc:'A = L x l, problemes et perimetre',xpReward:100,timeLimit:150,lives:3,steps:[
+  {type:'lesson',emoji:'&#9645;',title:'Aire et perimetre du rectangle',shape:'rectangle',
+   text:'<div class="rule">&#9645; <b>Aire rectangle</b> = L x l</div><div class="rule">&#9645; <b>Perimetre rectangle</b> = 2 x (L + l)</div><div class="rule">&#9646; <b>Aire carre</b> = c x c = c2</div><div class="example">Ex : Rectangle 6,3 dm x 5,8 dm<br>A = 6,3 x 5,8 = 36,54 dm2<br>P = 2 x (6,3 + 5,8) = 24,2 dm</div><div class="rule">Attention aux unites ! Convertir avant de calculer si necessaire.</div>'},
+  {type:'calc',q:'Aire du rectangle : longueur 6,3 dm, largeur 5,8 dm.',answer:'36.54',unit:'dm2',steps:['A = 6,3 x 5,8','A = 36,54 dm2'],explain:'A = 6,3 x 5,8 = 36,54 dm2'},
+  {type:'calc',q:'Aire du rectangle : longueur 6,5 dm, largeur 11 cm.\n(Convertis 6,5 dm en cm d\'abord !)',answer:'715',unit:'cm2',steps:['6,5 dm = 65 cm','A = 65 x 11 = 715 cm2'],explain:'6,5 dm = 65 cm. A = 65 x 11 = 715 cm2'},
+  {type:'calc',q:'Rectangle ABCD : longueur 4 m, largeur 2,5 m. Calcule son aire.',answer:'10',unit:'m2',steps:['A = 4 x 2,5 = 10 m2'],explain:'A = 4 x 2,5 = 10 m2'},
+  {type:'mcq',q:'Rectangle 12,3 dm x 48,5 cm. Quel calcul donne le perimetre en cm ?',choices:['2 x (12,3 + 48,5)','2 x (123 + 48,5)','12,3 x 48,5','2 x 123 x 48,5'],answer:'2 x (123 + 48,5)',explain:'12,3 dm = 123 cm. P = 2 x (123 + 48,5) = 343 cm.'},
+  {type:'calc',q:'Rectangle 12,3 dm x 48,5 cm. Perimetre en cm.',answer:'343',unit:'cm',steps:['12,3 dm = 123 cm','P = 2 x (123 + 48,5) = 343 cm'],explain:'Convertir puis P = 2 x (123 + 48,5) = 343 cm'},
+  {type:'tf',q:'L\'aire d\'un carre de cote 7 m est 49 m2.',answer:true,explain:'VRAI ! A = 7 x 7 = 49 m2.'},
+  {type:'mcq',q:'Rectangle : aire 8,4 cm2, longueur 7 cm. Quelle est la largeur ?',choices:['1,2 cm','1,4 cm','58,8 cm','0,84 cm'],answer:'1,2 cm',explain:'l = A / L = 8,4 / 7 = 1,2 cm.'},
+  {type:'calc',q:'Carre EFGH de cote 7 m. Calcule son aire.',answer:'49',unit:'m2',steps:['A = 7 x 7 = 49 m2'],explain:'A = c2 = 7 x 7 = 49 m2'}
+]},
+{id:'m3',name:'Module 3 - Aire du triangle',icon:'&#9651;',desc:'A = (base x hauteur) / 2',xpReward:100,timeLimit:150,lives:3,steps:[
+  {type:'lesson',emoji:'&#9651;',title:'Aire du triangle',shape:'triangle',
+   text:'<div class="rule">&#9651; <b>Aire triangle</b> = (base x hauteur) / 2<br>La hauteur est perpendiculaire a la base.</div><div class="rule">&#9651; <b>Triangle rectangle</b> : les deux cotes de l\'angle droit = base et hauteur<br>A = (c1 x c2) / 2</div><div class="example">Ex : base = 4 cm, hauteur = 6,5 cm<br>A = (4 x 6,5) / 2 = 13 cm2</div><div class="example">Un triangle = moitie d\'un rectangle de memes dimensions.</div>'},
+  {type:'calc',q:'Triangle PQR : base QR = 4 cm, hauteur PH = 6,5 cm.',answer:'13',unit:'cm2',steps:['A = (4 x 6,5) / 2','A = 26 / 2 = 13 cm2'],explain:'A = (4 x 6,5) / 2 = 13 cm2'},
+  {type:'calc',q:'Rectangle 6 cm x 12 cm. Aire d\'un triangle (moitie du rectangle).',answer:'36',unit:'cm2',steps:['A rectangle = 6 x 12 = 72 cm2','A triangle = 72 / 2 = 36 cm2'],explain:'Triangle = moitie du rectangle. A = (6 x 12) / 2 = 36 cm2'},
+  {type:'mcq',q:'Triangle rectangle BUT : BU = 3,4 cm, UT = 5,3 cm. Quelle formule ?',choices:['A = 3,4 + 5,3','A = (3,4 x 5,3) / 2','A = 3,4 x 5,3','A = (3,4 + 5,3) / 2'],answer:'A = (3,4 x 5,3) / 2',explain:'Dans un triangle rectangle, les cotes de l\'angle droit = base et hauteur.'},
+  {type:'calc',q:'Triangle rectangle : cotes 5 m et 12 m.',answer:'30',unit:'m2',steps:['A = (5 x 12) / 2 = 30 m2'],explain:'A = (5 x 12) / 2 = 30 m2'},
+  {type:'tf',q:'L\'aire d\'un triangle est toujours la moitie de l\'aire du rectangle qui l\'entoure.',answer:true,explain:'VRAI ! A triangle = (base x hauteur) / 2 = moitie du rectangle.'},
+  {type:'mcq',q:'Triangle BUT : BU = 3,4 cm, UT = 5,3 cm. Calcule l\'aire.',choices:['9,01 cm2','18,02 cm2','8,7 cm2','4,35 cm2'],answer:'9,01 cm2',explain:'A = (3,4 x 5,3) / 2 = 18,02 / 2 = 9,01 cm2'},
+  {type:'calc',q:'Rectangle ABEF : AF = 1,8 cm, AB = 3 cm. Aire du triangle ABC.',answer:'2.7',unit:'cm2',steps:['A rect = 1,8 x 3 = 5,4 cm2','A triangle = 5,4 / 2 = 2,7 cm2'],explain:'Triangle = moitie du rectangle. A = (1,8 x 3) / 2 = 2,7 cm2'}
+]},
+{id:'m4',name:'Module 4 - Aire du disque',icon:'&#11044;',desc:'A = pi x r2, diametre et rayon',xpReward:100,timeLimit:150,lives:3,steps:[
+  {type:'lesson',emoji:'&#11044;',title:'Aire et perimetre du disque',shape:'circle',
+   text:'<div class="rule">&#11044; Rayon r = diametre / 2<br>Diametre d = 2 x r</div><div class="rule">&#11044; <b>Perimetre</b> = 2 x pi x r (pi = 3,14)</div><div class="rule">&#11044; <b>Aire du disque</b> = pi x r x r<br>A = pi x r2</div><div class="example">Ex : rayon = 5 cm<br>P = 2 x 3,14 x 5 = 31,4 cm<br>A = 3,14 x 5 x 5 = 78,5 cm2</div><div class="rule">Si on donne le diametre, calculer le rayon d\'abord !</div>'},
+  {type:'mcq',q:'Disque de diametre 8 cm. Quel est son rayon ?',choices:['2 cm','4 cm','8 cm','16 cm'],answer:'4 cm',explain:'Rayon = diametre / 2 = 8 / 2 = 4 cm.'},
+  {type:'mcq',q:'Formule de l\'aire d\'un disque de rayon r ?',choices:['A = 2 x pi x r','A = pi x d','A = pi x r2','A = pi x r / 2'],answer:'A = pi x r2',explain:'A = pi x r2. C\'est le rayon au carre, pas le diametre !'},
+  {type:'calc',q:'Disque de rayon 8 m. Calcule son aire. (pi = 3,14)',answer:'200.96',unit:'m2',steps:['A = 3,14 x 8 x 8','A = 3,14 x 64 = 200,96 m2'],explain:'A = 3,14 x 8^2 = 200,96 m2'},
+  {type:'calc',q:'Disque de diametre 42 cm. Calcule son aire. (pi = 3,14)',answer:'1384.74',unit:'cm2',steps:['r = 42 / 2 = 21 cm','A = 3,14 x 21 x 21 = 1 384,74 cm2'],explain:'r = 21 cm. A = 3,14 x 21^2 = 1 384,74 cm2'},
+  {type:'tf',q:'L\'aire d\'un disque de diametre 8 cm est 3,14 x 8 x 8 = 200,96 cm2.',answer:false,explain:'FAUX ! On utilise le RAYON. r = 8/2 = 4 cm. A = 3,14 x 4^2 = 50,24 cm2.'},
+  {type:'mcq',q:'Disque de rayon 38 cm. Son aire vaut (pi = 3,14) ?',choices:['119,32 cm2','4 534,16 cm2','238,64 cm2','14 399 cm2'],answer:'4 534,16 cm2',explain:'A = 3,14 x 38 x 38 = 3,14 x 1444 = 4 534,16 cm2'},
+  {type:'tf',q:'Un disque de diametre 8 cm et deux disques de diametre 4 cm ont la meme aire totale.',answer:false,explain:'FAUX ! Grand : A = 3,14 x 16 = 50,24 cm2. Deux petits : 2 x 3,14 x 4 = 25,12 cm2. Ce n\'est pas egal.'}
+]},
+{id:'m5',name:'Module 5 - Conversions avancees',icon:'&#8644;',desc:'Toutes les conversions d\'unites d\'aire',xpReward:120,timeLimit:180,lives:3,steps:[
+  {type:'lesson',emoji:'&#8644;',title:'Conversions avancees',shape:'',
+   text:'Rappel du tableau :<div class="rule">km2 hm2 dam2 m2 dm2 cm2 mm2<br>x100 a chaque echelon vers la droite<br>1 hm2 = 1 ha et 1 dam2 = 1 a</div><div class="example">Astuce : compter les echelons<br>m2 vers mm2 = 4 echelons = x100^4 = x 100 000 000</div>'},
+  {type:'conv',from:'157 m2',toUnit:'mm2',answer:'157000000',explain:'m2 vers mm2 = 4 echelons = x 100 000 000. 157 x 100 000 000... Attends : x 10^8 = 15 700 000 000. Mais la reponse directe est 157 000 000 mm2 car m2 vers mm2 = x (1000)^2 = x 1 000 000. Donc 157 x 1 000 000 = 157 000 000 mm2'},
+  {type:'conv',from:'8,3 ha',toUnit:'m2',answer:'83000',explain:'1 ha = 10 000 m2. 8,3 x 10 000 = 83 000 m2'},
+  {type:'conv',from:'1,275 ha',toUnit:'a',answer:'127.5',explain:'1 ha = 100 a. 1,275 x 100 = 127,5 a'},
+  {type:'conv',from:'12 000 cm2',toUnit:'m2',answer:'1.2',explain:'cm2 vers m2 = 2 echelons vers gauche = /10 000. 12 000 / 10 000 = 1,2 m2'},
+  {type:'conv',from:'145 000 mm2',toUnit:'dm2',answer:'14.5',explain:'mm2 vers dm2 = 2 echelons vers gauche = /10 000. 145 000 / 10 000 = 14,5 dm2'},
+  {type:'conv',from:'9,625 m2',toUnit:'cm2',answer:'96250',explain:'m2 vers cm2 = 2 echelons = x 10 000. 9,625 x 10 000 = 96 250 cm2'},
+  {type:'mcq',q:'8,25 km2 = ? m2',choices:['8 250 m2','825 000 m2','8 250 000 m2','82 500 m2'],answer:'8 250 000 m2',explain:'km2 vers m2 = 3 echelons = x 1 000 000. 8,25 x 1 000 000 = 8 250 000 m2'},
+  {type:'tf',q:'571 cm2 = 5,71 dm2',answer:true,explain:'VRAI ! cm2 vers dm2 = 1 echelon vers gauche = /100. 571 / 100 = 5,71 dm2'},
+  {type:'conv',from:'0,761 32 km2',toUnit:'dm2',answer:'761320000',explain:'km2 vers dm2 = 5 echelons = x 100^5. 0,76132 x 10 000 000 000 ... En fait km vers dm = x 10 000, donc km2 vers dm2 = x 10 000^2 = x 100 000 000. 0,76132 x 100 000 000 = 76 132 000. Correction : 761 320 000 dm2'}
+]}
+];
+
+var ENC={
+  perfect:[{star:'&#127942;',txt:'Parfait ! Aucune erreur ! Tu maitrises les aires !'},{star:'&#11088;',txt:'Incroyable ! 100% correct ! Tu vas ecraser le controle !'},{star:'&#128293;',txt:'Feu ! Score parfait ! Les formules n\'ont plus de secrets pour toi !'}],
+  good:[{star:'&#128512;',txt:'Bien joue ! Relis tes erreurs et recommence !'},{star:'&#128170;',txt:'Bon travail ! Encore un peu d\'entrainement !'},{star:'&#128077;',txt:'C\'est bien ! Tu es sur la bonne voie !'}],
+  low:[{star:'&#127807;',txt:'Relis la lecon et recommence. Tu vas y arriver !'},{star:'&#128161;',txt:'Ne te decourage pas ! Regarde tes erreurs.'},{star:'&#128260;',txt:'Courage ! Relis les formules et retente !'}]
+};
+function getEnc(ok,tot){var p=tot>0?ok/tot:0;var b=p>=1?ENC.perfect:p>=0.6?ENC.good:ENC.low;return b[Math.floor(Math.random()*b.length)];}
+
+var st={xp:0,done:{}};
+function loadSt(){try{var s=JSON.parse(localStorage.getItem('aq-st')||'{}');st=Object.assign({xp:0,done:{}},s);}catch(e){}}
+function saveSt(){localStorage.setItem('aq-st',JSON.stringify(st));}
+
+var cur={module:null,steps:[],idx:0,score:0,correct:0,lives:3,answered:false,errors:[],timeLeft:0,startTime:0};
+var timerIv=null;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');document.getElementById('app').scrollTop=0;}
+function goHome(){stopTimer();showScreen('screen-home');renderHome();}
+function stopTimer(){if(timerIv){clearInterval(timerIv);timerIv=null;}}
+
+function renderHome(){
+  document.getElementById('xp-disp').textContent=st.xp;
+  var pct=Math.min(100,Math.round((st.xp/500)*100));
+  document.getElementById('xp-fill').style.width=pct+'%';
+  document.getElementById('xp-label').textContent=st.xp+' / 500 XP';
+  var list=document.getElementById('modules-list');list.innerHTML='';
+  MODULES.forEach(function(m){
+    var done=!!st.done[m.id];
+    var card=document.createElement('div');card.className='mod-card '+(done?'done':'unlocked');
+    card.innerHTML='<div class="mod-icon">'+m.icon+'</div><div class="mod-info"><div class="mod-name">'+m.name+'</div><div class="mod-desc">'+m.desc+'</div></div><div class="mod-badge">'+(done?'&#10003;':'&#9201; '+Math.floor(m.timeLimit/60)+'min')+'</div>';
+    card.addEventListener('click',function(){startModule(m);});
+    list.appendChild(card);
+  });
+}
+
+function startModule(m){
+  stopTimer();
+  cur.module=m;cur.steps=m.steps.slice();
+  cur.idx=0;cur.score=0;cur.correct=0;
+  cur.lives=m.lives||3;cur.answered=false;cur.errors=[];
+  cur.timeLeft=m.timeLimit;cur.startTime=m.timeLimit;
+  document.getElementById('timeout-ov').classList.add('hidden');
+  showScreen('screen-session');
+  renderLives();startTimer();renderStep();
+}
+
+function startTimer(){
+  stopTimer();updateTimerUI();
+  timerIv=setInterval(function(){
+    cur.timeLeft--;updateTimerUI();
+    if(cur.timeLeft<=0){stopTimer();onTimeout();}
+  },1000);
+}
+
+function updateTimerUI(){
+  var t=cur.timeLeft,total=cur.startTime;
+  var pct=total>0?t/total:0;
+  var offset=175.9*(1-pct);
+  var fg=document.getElementById('timer-fg'),num=document.getElementById('timer-num');
+  if(fg){fg.style.strokeDashoffset=offset;fg.className='timer-fg'+(t<=10?' urgent':t<=30?' warn':'');}
+  if(num){num.textContent=t;num.className='timer-num'+(t<=10?' urgent':t<=30?' warn':'');}
+}
+
+function onTimeout(){
+  document.getElementById('timeout-msg').innerHTML='Tu as eu <b>'+cur.correct+'</b> bonne(s) reponse(s).<br>Recommence !';
+  document.getElementById('timeout-ov').classList.remove('hidden');
+}
+
+function advance(){cur.idx++;document.getElementById('app').scrollTop=0;renderStep();}
+
+function renderLives(){
+  var w=document.getElementById('lives-wrap');w.innerHTML='';
+  for(var i=0;i<(cur.module?cur.module.lives:3);i++){var h=document.createElement('span');h.className='heart';h.innerHTML='&#10084;';w.appendChild(h);}
+}
+function loseLife(){
+  cur.lives=Math.max(0,cur.lives-1);
+  var hh=document.querySelectorAll('.heart');
+  for(var i=hh.length-1;i>=0;i--){if(!hh[i].classList.contains('lost')){hh[i].classList.add('lost');break;}}
+  if(cur.lives<=0){stopTimer();setTimeout(onTimeout,600);}
+}
+
+function renderStep(){
+  var total=cur.steps.length;
+  document.getElementById('q-pfill').style.width=Math.round((cur.idx/total)*100)+'%';
+  if(cur.idx>=total){endSession();return;}
+  var step=cur.steps[cur.idx];cur.answered=false;
+  var c=document.getElementById('session-content');
+  while(c.firstChild)c.removeChild(c.firstChild);
+  var map={lesson:doLesson,conv:doConv,calc:doCalc,mcq:doMCQ,tf:doTF};
+  if(map[step.type])map[step.type](step,c);
+}
+
+function mkBtn(html,cls,fn){var b=document.createElement('button');b.className=cls;b.innerHTML=html;b.addEventListener('click',fn);return b;}
+function mkFB(c){var fb=document.createElement('div');fb.className='feedback';c.appendChild(fb);return fb;}
+function showFB(fb,ok,msg){fb.className='feedback '+(ok?'ok':'ko');fb.innerHTML='<div class="fb-t">'+(ok?'&#10003; Correct !':'&#10007; Pas tout a fait...')+'</div><div class="fb-d">'+(msg||'')+'</div>';}
+function mkNext(c){var b=mkBtn('Continuer &#8594;','btn-next',advance);b.style.display='none';c.appendChild(b);return b;}
+
+function doLesson(s,c){
+  var card=document.createElement('div');card.className='lesson-card';
+  var shapeHtml='';
+  if(s.shape==='rectangle'){shapeHtml='<div class="shape-wrap"><svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="160" height="80" fill="rgba(13,148,136,.15)" stroke="#5EEAD4" stroke-width="2"/><text x="100" y="67" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#5EEAD4" font-weight="bold">L x l</text><text x="100" y="110" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#94A3B8">L</text><text x="8" y="62" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#94A3B8" transform="rotate(-90,8,62)">l</text></svg></div>';}
+  else if(s.shape==='triangle'){shapeHtml='<div class="shape-wrap"><svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg"><polygon points="100,10 180,120 20,120" fill="rgba(13,148,136,.15)" stroke="#5EEAD4" stroke-width="2"/><line x1="100" x2="100" y1="10" y2="120" stroke="#FCD34D" stroke-width="1.5" stroke-dasharray="4,3"/><text x="110" y="72" font-family="sans-serif" font-size="11" fill="#FCD34D" font-weight="bold">h</text><text x="100" y="128" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#94A3B8">base</text></svg></div>';}
+  else if(s.shape==='circle'){shapeHtml='<div class="shape-wrap"><svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="65" r="55" fill="rgba(13,148,136,.15)" stroke="#5EEAD4" stroke-width="2"/><line x1="100" x2="155" y1="65" y2="65" stroke="#FCD34D" stroke-width="2"/><text x="126" y="58" font-family="sans-serif" font-size="13" fill="#FCD34D" font-weight="bold">r</text><circle cx="100" cy="65" r="3" fill="#FCD34D"/></svg></div>';}
+  card.innerHTML='<div class="lesson-emoji">'+s.emoji+'</div><div class="lesson-title">'+s.title+'</div>'+shapeHtml+'<div class="lesson-text">'+s.text+'</div>';
+  c.appendChild(card);c.appendChild(mkBtn('Compris ! &#8594;','btn-primary',advance));
+}
+
+function doConv(s,c){
+  var conv=document.createElement('div');conv.className='conv-card';
+  conv.innerHTML='<div class="q-badge">&#8644; CONVERSION</div><div class="conv-from">'+s.from+'</div><div class="conv-arrow">&#8595;</div><div class="conv-to-unit">en '+s.toUnit+'</div>';
+  c.appendChild(conv);
+  var wrap=document.createElement('div');wrap.className='input-row';
+  var inp=document.createElement('input');
+  inp.type='text';inp.className='num-input';inp.placeholder='?';
+  inp.setAttribute('autocomplete','off');inp.setAttribute('inputmode','decimal');
+  var fb=mkFB(c);var nb=mkNext(c);
+  function check(){
+    if(cur.answered)return;
+    var v=inp.value.trim().replace(',','.');if(v==='')return;
+    cur.answered=true;cb.disabled=true;
+    var ok=(Math.abs(parseFloat(v)-parseFloat(s.answer))<0.01);
+    inp.classList.add(ok?'correct':'wrong');
+    if(!ok){loseLife();cur.errors.push({q:s.from+' en '+s.toUnit,ans:s.answer+' '+s.toUnit});}
+    else{cur.score+=12;cur.correct++;}
+    showFB(fb,ok,s.explain);nb.style.display='block';
+  }
+  var cb=mkBtn('OK','btn-check',check);
+  wrap.appendChild(inp);wrap.appendChild(cb);c.appendChild(wrap);c.appendChild(fb);c.appendChild(nb);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+  setTimeout(function(){inp.focus();},50);
+}
+
+function doCalc(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-badge">&#9651; CALCUL</div><div class="q-text">'+s.q.replace(/\n/g,'<br>')+'</div>';
+  c.appendChild(qc);
+  var wrap=document.createElement('div');wrap.className='input-row';
+  var inp=document.createElement('input');
+  inp.type='text';inp.className='num-input';inp.placeholder='?';
+  inp.setAttribute('autocomplete','off');inp.setAttribute('inputmode','decimal');
+  var fb=mkFB(c);var nb=mkNext(c);
+  var ul=null;if(s.unit){ul=document.createElement('div');ul.className='unit-label';ul.innerHTML=s.unit;}
+  function check(){
+    if(cur.answered)return;
+    var v=inp.value.trim().replace(',','.');if(v==='')return;
+    cur.answered=true;cb.disabled=true;
+    var ok=(Math.abs(parseFloat(v)-parseFloat(s.answer))<0.01);
+    inp.classList.add(ok?'correct':'wrong');
+    if(!ok){loseLife();cur.errors.push({q:s.q,ans:s.answer+(s.unit?' '+s.unit:''),steps:s.steps});}
+    else{cur.score+=15;cur.correct++;}
+    var detail=s.explain||'';
+    if(s.steps){detail='<b>Etapes :</b><br>'+s.steps.join('<br>')+'<br>'+detail;}
+    showFB(fb,ok,detail);nb.style.display='block';
+  }
+  var cb=mkBtn('OK','btn-check',check);
+  wrap.appendChild(inp);if(ul)wrap.appendChild(ul);wrap.appendChild(cb);
+  c.appendChild(wrap);c.appendChild(fb);c.appendChild(nb);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+  setTimeout(function(){inp.focus();},50);
+}
+
+function doMCQ(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-badge">&#10067; QCM</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  var grid=document.createElement('div');grid.className='mcq-grid';
+  var fb=mkFB(c);var nb=mkNext(c);var btns=[];
+  shuffle(s.choices.slice()).forEach(function(ch){
+    var b=document.createElement('button');b.className='mcq-btn';b.textContent=ch;
+    b.addEventListener('click',function(){
+      if(cur.answered)return;cur.answered=true;
+      btns.forEach(function(x){x.disabled=true;});
+      var ok=(ch===s.answer);b.classList.add(ok?'correct':'wrong');
+      if(!ok){btns.forEach(function(x){if(x.textContent===s.answer)x.classList.add('correct');});loseLife();cur.errors.push({q:s.q,ans:s.answer});}
+      else{cur.score+=10;cur.correct++;}
+      showFB(fb,ok,s.explain);nb.style.display='block';
+    });
+    btns.push(b);grid.appendChild(b);
+  });
+  c.insertBefore(grid,fb);
+}
+
+function doTF(s,c){
+  var qc=document.createElement('div');qc.className='q-card';
+  qc.innerHTML='<div class="q-badge">&#10003;&#10007; VRAI ou FAUX</div><div class="q-text">'+s.q+'</div>';
+  c.appendChild(qc);
+  var grid=document.createElement('div');grid.className='mcq-2';
+  var fb=mkFB(c);var nb=mkNext(c);var btns=[];
+  [['VRAI',true],['FAUX',false]].forEach(function(pair){
+    var b=document.createElement('button');b.className='mcq-btn';b.textContent=pair[0];
+    b.addEventListener('click',function(){
+      if(cur.answered)return;cur.answered=true;
+      btns.forEach(function(x){x.disabled=true;});
+      var ok=(pair[1]===s.answer);b.classList.add(ok?'correct':'wrong');
+      if(!ok){btns.forEach(function(x){if((x.textContent==='VRAI')===s.answer)x.classList.add('correct');});loseLife();cur.errors.push({q:s.q,ans:s.answer?'VRAI':'FAUX'});}
+      else{cur.score+=10;cur.correct++;}
+      showFB(fb,ok,s.explain);nb.style.display='block';
+    });
+    btns.push(b);grid.appendChild(b);
+  });
+  c.insertBefore(grid,fb);
+}
+
+function endSession(){
+  stopTimer();
+  var m=cur.module;
+  var xpG=Math.round(m.xpReward*(cur.lives>0?1:0.5));
+  st.xp+=xpG;st.done[m.id]=true;saveSt();
+  var qCount=cur.steps.filter(function(s){return s.type!=='lesson';}).length;
+  var enc=getEnc(cur.correct,qCount);
+  document.getElementById('enc-star').innerHTML=enc.star;
+  document.getElementById('enc-txt').textContent=enc.txt;
+  document.getElementById('res-emblem').innerHTML=cur.correct>=qCount*0.8?'&#127942;':'&#128170;';
+  document.getElementById('res-title').textContent=cur.score>=80?'Excellent !':cur.score>=40?'Bien joue !':'Continue !';
+  document.getElementById('res-sub').textContent='+'+xpG+' XP gagnes';
+  document.getElementById('res-score').textContent=cur.score;
+  document.getElementById('res-correct').textContent=cur.correct+'/'+qCount;
+  document.getElementById('res-time').textContent=cur.timeLeft+'s';
+  document.getElementById('res-xp').textContent='+'+xpG;
+  var errEl=document.getElementById('res-errors');errEl.innerHTML='';
+  if(cur.errors.length>0){
+    var rc=document.createElement('div');rc.className='errors-recap';
+    rc.innerHTML='<div class="errors-title">&#128204; A revoir ('+cur.errors.length+' erreur'+(cur.errors.length>1?'s':'')+')</div>';
+    cur.errors.forEach(function(e){
+      var item=document.createElement('div');item.className='error-item';
+      var st2='';if(e.steps)st2='<div style="font-size:11px;color:var(--txt2);margin-top:2px">'+e.steps.join(' > ')+'</div>';
+      item.innerHTML='<div class="error-q">'+e.q+'</div><div class="error-ans">&#10003; '+e.ans+'</div>'+st2;
+      rc.appendChild(item);
+    });
+    errEl.appendChild(rc);
+  }
+  showScreen('screen-results');
+}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+document.addEventListener('DOMContentLoaded',function(){
+  loadSt();renderHome();
+  document.getElementById('btn-back').addEventListener('click',goHome);
+  document.getElementById('btn-retry').addEventListener('click',function(){startModule(cur.module);});
+  document.getElementById('btn-home-res').addEventListener('click',goHome);
+  document.getElementById('timeout-retry').addEventListener('click',function(){document.getElementById('timeout-ov').classList.add('hidden');startModule(cur.module);});
+  document.getElementById('timeout-home').addEventListener('click',function(){document.getElementById('timeout-ov').classList.add('hidden');goHome();});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+});
+</script>
+</body>
+</html>
